@@ -1,0 +1,137 @@
+"""Inventory and shop service."""
+import json
+from app.database import get_db
+from app.data.game_data import SHOP_ITEMS
+from app.services.character_service import heal_character
+
+
+def get_inventory(user_id: int) -> list:
+    with get_db() as conn:
+        char = conn.execute("SELECT id FROM characters WHERE user_id = ?", (user_id,)).fetchone()
+        if not char:
+            return []
+        items = conn.execute("SELECT * FROM inventory WHERE character_id = ?", (char["id"],)).fetchall()
+        return [dict(i) for i in items]
+
+
+def buy_item(user_id: int, item_name: str, quantity: int = 1) -> dict:
+    shop_item = None
+    for si in SHOP_ITEMS:
+        if si["name"] == item_name:
+            shop_item = si
+            break
+    if not shop_item:
+        return {"error": f"商店中未找到: {item_name}"}
+
+    total_cost = shop_item["price"] * quantity
+
+    with get_db() as conn:
+        char = conn.execute("SELECT * FROM characters WHERE user_id = ?", (user_id,)).fetchone()
+        if not char:
+            return {"error": "角色不存在"}
+        if char["gold"] < total_cost:
+            return {"error": f"金币不足，需要{total_cost}金币"}
+
+        conn.execute("UPDATE characters SET gold = gold - ? WHERE id = ?", (total_cost, char["id"]))
+
+        existing = conn.execute(
+            "SELECT id, quantity FROM inventory WHERE character_id = ? AND item_name = ?",
+            (char["id"], item_name)
+        ).fetchone()
+
+        if existing:
+            conn.execute("UPDATE inventory SET quantity = quantity + ? WHERE id = ?", (quantity, existing["id"]))
+        else:
+            conn.execute(
+                "INSERT INTO inventory (character_id, item_name, item_type, quantity, quality, description, data) VALUES (?, ?, ?, ?, 'common', ?, ?)",
+                (char["id"], item_name, shop_item["type"], quantity, shop_item["effect"], json.dumps(shop_item.get("data", {})))
+            )
+
+        return {"message": f"购买{quantity}个{item_name}，花费{total_cost}金币", "cost": total_cost}
+
+
+def use_item(user_id: int, item_id: int) -> dict:
+    with get_db() as conn:
+        char = conn.execute("SELECT * FROM characters WHERE user_id = ?", (user_id,)).fetchone()
+        if not char:
+            return {"error": "角色不存在"}
+
+        item = conn.execute(
+            "SELECT * FROM inventory WHERE id = ? AND character_id = ?",
+            (item_id, char["id"])
+        ).fetchone()
+        if not item:
+            return {"error": "物品不存在"}
+
+        if item["item_type"] != "consumable":
+            return {"error": "该物品不可使用"}
+
+        data = json.loads(item["data"]) if item["data"] else {}
+
+        result_msg = ""
+
+        if "heal_hp" in data:
+            heal_result = heal_character(user_id, hp_amount=data["heal_hp"])
+            result_msg = f"恢复{data['heal_hp']}点生命值"
+
+        elif "heal_mp" in data:
+            heal_result = heal_character(user_id, mp_amount=data["heal_mp"])
+            result_msg = f"恢复{data['heal_mp']}点法力值"
+
+        elif "pet_exp" in data:
+            result_msg = f"宠物获得{data['pet_exp']}经验"
+
+        elif "buff" in data:
+            result_msg = f"获得增益效果: {data['buff']} +{int(data.get('value', 0) * 100)}%"
+
+        elif "teleport" in data:
+            result_msg = "传送符已使用"
+
+        else:
+            result_msg = f"使用了{item['item_name']}"
+
+        # Decrease quantity
+        if item["quantity"] > 1:
+            conn.execute("UPDATE inventory SET quantity = quantity - 1 WHERE id = ?", (item_id,))
+        else:
+            conn.execute("DELETE FROM inventory WHERE id = ?", (item_id,))
+
+        return {"message": result_msg, "item_name": item["item_name"]}
+
+
+def sell_item(user_id: int, item_id: int, quantity: int = 1) -> dict:
+    with get_db() as conn:
+        char = conn.execute("SELECT id FROM characters WHERE user_id = ?", (user_id,)).fetchone()
+        if not char:
+            return {"error": "角色不存在"}
+
+        item = conn.execute(
+            "SELECT * FROM inventory WHERE id = ? AND character_id = ?",
+            (item_id, char["id"])
+        ).fetchone()
+        if not item:
+            return {"error": "物品不存在"}
+
+        if item["quantity"] < quantity:
+            return {"error": f"物品数量不足，当前{item['quantity']}个"}
+
+        # Find sell price
+        sell_price = 5  # default
+        for si in SHOP_ITEMS:
+            if si["name"] == item["item_name"]:
+                sell_price = si["price"] // 3
+                break
+
+        total = sell_price * quantity
+
+        if item["quantity"] > quantity:
+            conn.execute("UPDATE inventory SET quantity = quantity - ? WHERE id = ?", (quantity, item_id))
+        else:
+            conn.execute("DELETE FROM inventory WHERE id = ?", (item_id,))
+
+        conn.execute("UPDATE characters SET gold = gold + ? WHERE id = ?", (total, char["id"]))
+        return {"message": f"出售{quantity}个{item['item_name']}，获得{total}金币", "gold_earned": total}
+
+
+def get_shop_items() -> list:
+    return SHOP_ITEMS

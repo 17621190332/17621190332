@@ -1,0 +1,102 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  :root {
+    --radius: 0.5rem
+  }
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background: #0a0a1a;
+  color: #e0e0e0;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  overflow: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #1a1a2e;
+}
+::-webkit-scrollbar-thumb {
+  background: #4a4a6a;
+  border-radius: 3px;
+}
+
+.game-panel {
+  background: linear-gradient(135deg, rgba(20,20,40,0.95), rgba(15,15,30,0.98));
+  border: 1px solid rgba(100,100,200,0.3);
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+}
+
+.game-btn {
+  background: linear-gradient(135deg, #2a2a5a, #1a1a3e);
+  border: 1px solid rgba(100,150,255,0.4);
+  color: #c0c0ff;
+  padding: 6px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 13px;
+}
+.game-btn:hover {
+  background: linear-gradient(135deg, #3a3a7a, #2a2a5e);
+  border-color: rgba(120,170,255,0.7);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(100,150,255,0.3);
+}
+.game-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.game-btn-primary {
+  background: linear-gradient(135deg, #1a4a8a, #0d3068);
+  border-color: rgba(50,120,255,0.6);
+  color: #8ac4ff;
+}
+.game-btn-primary:hover {
+  background: linear-gradient(135deg, #2a5a9a, #1d4078);
+  color: #fff;
+}
+.game-btn-danger {
+  background: linear-gradient(135deg, #5a1a1a, #3e1a1a);
+  border-color: rgba(255,100,100,0.4);
+  color: #ffaaaa;
+}
+.game-btn-success {
+  background: linear-gradient(135deg, #1a5a2a, #1a3e1a);
+  border-color: rgba(100,255,100,0.4);
+  color: #aaffaa;
+}
+
+.quality-common { color: #FFFFFF; }
+.quality-uncommon { color: #1EFF00; }
+.quality-rare { color: #0070DD; }
+.quality-epic { color: #A335EE; }
+.quality-legendary { color: #FF8000; }
+.quality-artifact { color: #E6CC80; }
+
+.hp-bar {
+  background: linear-gradient(90deg, #ff3333, #cc0000);
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.mp-bar {
+  background: linear-gradient(90deg, #3366ff, #0033cc);
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+.exp-bar {
+  background: linear-gradient(90deg, #ffcc00, #cc9900);
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
