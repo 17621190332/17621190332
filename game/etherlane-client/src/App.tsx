@@ -35,7 +35,7 @@ function App() {
   const [charName, setCharName] = useState('');
   const [selectedRace, setSelectedRace] = useState('human');
   const [selectedClass, setSelectedClass] = useState('warrior');
-  const [selectedFaction, setSelectedFaction] = useState('holy_light_alliance');
+  const [selectedFaction, setSelectedFaction] = useState('human_faction');
 
   // Game state
   const [equipment, setEquipment] = useState<any[]>([]);
