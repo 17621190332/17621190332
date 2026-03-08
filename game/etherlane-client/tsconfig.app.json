@@ -28,6 +28,7 @@
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/UIDemo.tsx", "src/App-*.tsx", "src/Game3D.tsx", "src/GameEngine.ts"]
 }
 

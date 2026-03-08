@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001';
 
 function getHeaders(): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -16,6 +16,10 @@ async function request(path: string, options: RequestInit = {}) {
   });
   const data = await res.json();
   if (!res.ok) {
+    if (res.status === 401) {
+      localStorage.clear();
+      window.location.reload();
+    }
     throw new Error(data.detail || '请求失败');
   }
   return data;
@@ -32,18 +36,19 @@ export const api = {
   createCharacter: (name: string, race: string, class_type: string, faction: string) =>
     request('/api/game/character/create', { method: 'POST', body: JSON.stringify({ name, race, class_type, faction }) }),
   getCharacter: () => request('/api/game/character'),
-  moveCharacter: (zone: string, x: number, y: number) =>
-    request('/api/game/character/move', { method: 'POST', body: JSON.stringify({ zone, x, y }) }),
+  moveCharacter: (zone: string, x?: number, y?: number) =>
+    request('/api/game/character/move', { method: 'POST', body: JSON.stringify({ zone, x: x || 0, y: y || 0 }) }),
   allocateTalent: (branch: string, points: number) =>
     request('/api/game/character/talent', { method: 'POST', body: JSON.stringify({ branch, points }) }),
   healCharacter: () => request('/api/game/character/heal', { method: 'POST' }),
+  reviveCharacter: () => request('/api/game/character/revive', { method: 'POST' }),
+  deleteCharacter: () => request('/api/game/character/delete', { method: 'POST' }),
 
   // Game Data
   getRaces: () => request('/api/game/data/races'),
   getClasses: () => request('/api/game/data/classes'),
   getZones: () => request('/api/game/data/zones'),
   getFactions: () => request('/api/game/data/factions'),
-  getDungeons: () => request('/api/game/data/dungeons'),
   getShop: () => request('/api/game/data/shop'),
   getPvpRanks: () => request('/api/game/data/pvp_ranks'),
 
@@ -56,6 +61,13 @@ export const api = {
     request('/api/game/combat/pvp', { method: 'POST', body: JSON.stringify({ arena_type }) }),
   getBattleLogs: () => request('/api/game/combat/battle_logs'),
   getPvpRecords: () => request('/api/game/combat/pvp_records'),
+  
+  // Dungeon System
+  getDungeons: () => request('/api/dungeon/list'),
+  startDungeon: (dungeonId: string) =>
+    request('/api/dungeon/start', { method: 'POST', body: JSON.stringify({ dungeon_id: dungeonId }) }),
+  bossBattleTurn: (sessionId: number, action: string, skillId?: string) =>
+    request('/api/dungeon/battle/turn', { method: 'POST', body: JSON.stringify({ session_id: sessionId, action, skill_id: skillId }) }),
 
   // Equipment
   getEquipment: () => request('/api/game/equipment'),

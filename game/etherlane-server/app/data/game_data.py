@@ -833,3 +833,22 @@ PVP_RANKS = [
     {"name": "宗师", "name_en": "Grandmaster", "min_rating": 2100, "max_rating": 2499, "color": "#8B0000"},
     {"name": "星穹传奇", "name_en": "Star Legend", "min_rating": 2500, "max_rating": 99999, "color": "#FFD700"}
 ]
+
+# ============================================================
+# COMBAT ANIMATIONS AND EFFECTS
+# ============================================================
+from app.data.combat_animations import (
+    ANIMATION_TYPES,
+    ELEMENT_COLORS,
+    CLASS_ANIMATIONS,
+    XIANXIA_CLASS_ANIMATIONS,
+    BOSS_ANIMATIONS,
+    MONSTER_ANIMATIONS,
+    EFFECT_CATALOG,
+    COMBO_ANIMATIONS,
+    CRITICAL_EFFECTS,
+    ENVIRONMENTAL_EFFECTS,
+    WEATHER_EFFECTS,
+    BATTLE_STATE_EFFECTS,
+    SKILL_CHAINS
+)
